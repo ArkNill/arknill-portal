@@ -7,7 +7,7 @@
 - [Architecture Atlas](https://arknill.github.io/open-weight-model-ark-202612/atlas/): Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers. (migrating to portal; currently live on GitHub Pages)
 - [Layer X-Ray](https://arknill.github.io/open-weight-model-ark-202612/xray/): Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory & offload inspection. (migrating to portal; currently live on GitHub Pages)
 - [LLM Timeline & Wiki](https://arknill.com/timeline/): Interactive 1943–2026 LLM history stream, architecture lineage & primary-source wiki covering 662 verified events and 354 entities. (temporarily in maintenance for security hardening)
-- [WeightDock](https://arknill.com/weightdock/): Zero-copy browser preflight IDE for local GGUF, Safetensors & LoRA files — instant header inspection, quant risk & engine rules. (temporarily in maintenance for security hardening)
+- [WeightDock](https://arknill.com/weightdock/): Zero-copy browser preflight IDE for local GGUF, Safetensors & LoRA files — instant header inspection, quant risk & engine rules.
 
 ## Sub-Indexes & Independent Blog
 - [Blog & Portfolio](https://arknill.github.io/): Long-form engineering write-ups & lab measurements.

@@ -1,22 +1,589 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="portal-stub" content="maintenance" />
-  <title>WeightDock — Maintenance</title>
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="../portal/stub.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>weightdock — Zero-Copy GGUF / Safetensors / LoRA Preflight IDE</title>
+<style>
+:root {
+  --bg: #0b1017;
+  --panel: #121a25;
+  --panel2: #182231;
+  --border: #253449;
+  --text: #e6edf6;
+  --muted: #8ea1b8;
+  --accent: #38bdf8;
+  --accent2: #818cf8;
+  --pass: #22c55e;
+  --warn: #f59e0b;
+  --err: #ef4444;
+  --info: #38bdf8;
+  --tier-full: #3b82f6;
+  --tier-high: #10b981;
+  --tier-mid: #14b8a6;
+  --tier-q4: #f59e0b;
+  --tier-low: #ef4444;
+  --tier-unknown: #64748b;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(11, 16, 23, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.4px;
+}
+.brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+.brand small { color: var(--muted); font-size: 11px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select, input, button, textarea {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 12px;
+}
+button { cursor: pointer; font-weight: 600; transition: border-color .15s, background .15s; }
+button:hover { border-color: var(--accent); background: #1e2d42; }
+button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+button.primary:hover { background: #0369a1; }
+button.small { padding: 3px 7px; font-size: 11px; }
+.dropzone {
+  border: 1px dashed #3b5272;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dropzone:hover, .dropzone.dragover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(56,189,248,.12);
+}
+.local-banner {
+  background: rgba(14,165,233,.09);
+  border: 1px solid rgba(56,189,248,.32);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #bae6fd;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wrap { max-width: 1540px; margin: 0 auto; padding: 14px 18px 40px; }
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.kpi-val { font-size: 18px; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.deeplinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+}
+.pill.pass, .pill.sev-pass { color: #86efac; border-color: #166534; background: rgba(34,197,94,.12); }
+.pill.warn, .pill.sev-warn { color: #fde68a; border-color: #92400e; background: rgba(245,158,11,.14); }
+.pill.error, .pill.sev-error { color: #fca5a5; border-color: #991b1b; background: rgba(239,68,68,.15); }
+.pill.info { color: #7dd3fc; border-color: #075985; background: rgba(56,189,248,.12); }
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tab:hover { background: transparent; color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1080px) { .split { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.card h2, .card h3 { margin: 0 0 8px; font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 11px; color: var(--muted); }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+.grid-scroll { overflow-x: auto; max-height: 70vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+table.tmap { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+table.tmap th {
+  position: sticky;
+  top: 0;
+  background: #101824;
+  color: var(--muted);
+  text-align: center;
+  padding: 6px 5px;
+  border-bottom: 1px solid var(--border);
+  z-index: 4;
+}
+table.tmap th:first-child { text-align: left; padding-left: 8px; width: 130px; }
+table.tmap td { border-bottom: 1px solid #1b2636; border-right: 1px solid #1b2636; padding: 3px; text-align: center; }
+table.tmap td.row-hdr { text-align: left; padding: 4px 8px; white-space: nowrap; background: #0f1621; font-weight: 600; }
+.kind-tag {
+  display: inline-block;
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  margin-left: 4px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.kind-gdn { background: rgba(168,85,247,.22); color: #d8b4fe; }
+.kind-full_attn { background: rgba(56,189,248,.22); color: #7dd3fc; }
+.kind-mtp { background: rgba(244,63,94,.22); color: #fda4af; }
+.kind-moe { background: rgba(245,158,11,.22); color: #fcd34d; }
+.kind-global { background: rgba(148,163,184,.2); color: #cbd5e1; }
+.kind-dense { background: rgba(34,197,94,.18); color: #86efac; }
+.kind-vision { background: rgba(236,72,153,.2); color: #f9a8d4; }
+.cell-btn {
+  width: 100%;
+  min-width: 72px;
+  padding: 4px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+.cell-btn small { font-weight: 400; opacity: 0.85; font-size: 9.5px; }
+.cell-btn.tier-full { background: rgba(59,130,246,.32); border-color: rgba(59,130,246,.55); }
+.cell-btn.tier-high { background: rgba(16,185,129,.32); border-color: rgba(16,185,129,.55); }
+.cell-btn.tier-mid { background: rgba(20,184,166,.28); border-color: rgba(20,184,166,.5); }
+.cell-btn.tier-q4 { background: rgba(245,158,11,.30); border-color: rgba(245,158,11,.6); color: #fef3c7; }
+.cell-btn.tier-low { background: rgba(239,68,68,.35); border-color: rgba(239,68,68,.7); }
+.cell-btn.tier-unknown { background: rgba(100,116,139,.25); border-color: rgba(100,116,139,.5); }
+.cell-btn.diff-hit { box-shadow: 0 0 0 2px #f43f5e inset; }
+.cell-btn.recipe-hit { outline: 2px dashed #38bdf8; outline-offset: -2px; }
+.cell-btn.selected { box-shadow: 0 0 0 2px #fff; }
+.empty-cell { color: #334155; font-size: 10px; }
+.drawer-list { display: flex; flex-direction: column; gap: 6px; max-height: 55vh; overflow-y: auto; }
+.t-item {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.t-item-head { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; word-break: break-all; }
+.t-item-meta { color: var(--muted); font-size: 10.5px; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; }
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ctrl { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+.finding {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--info);
+  border-radius: 6px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+}
+.finding.error { border-left-color: var(--err); }
+.finding.warn { border-left-color: var(--warn); }
+.finding.pass { border-left-color: var(--pass); }
+.finding-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+.finding-msg { margin: 5px 0; color: var(--text); font-size: 12px; }
+.finding-fix { color: #93c5fd; font-size: 11.5px; font-family: var(--mono); }
+.samples { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+.sample-chip { background: #0d1520; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.bar-wrap { background: #0d141e; border: 1px solid var(--border); border-radius: 6px; height: 22px; overflow: hidden; display: flex; margin: 8px 0; }
+.bar-seg { height: 100%; transition: width .2s; }
+pre.codebox {
+  background: #090e15;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-x: auto;
+  margin: 6px 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.data-tbl th, table.data-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+table.data-tbl th { color: var(--muted); font-size: 11px; text-transform: uppercase; background: #0f1621; position: sticky; top: 0; }
+.mono { font-family: var(--mono); }
+.smoke-cli-box {
+  background: #0d1520;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+.smoke-cli-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+</style>
 </head>
 <body>
-  <div class="box">
-    <h1>WeightDock</h1>
-    <p><code>arknill.com/weightdock/</code> is temporarily undergoing security hardening and portal integration. Please check back shortly.</p>
-    <div class="actions">
-      <a class="btn" href="../">Back to ArkNill Hub</a>
+<header>
+  <div class="brand">
+    <span class="brand-badge">WEIGHTDOCK v0.2</span>
+    <div>
+      <h1>GGUF / Safetensors / LoRA Preflight &amp; Tensor-Map IDE</h1>
+      <small>Zero-copy local File.slice inspector · 2D tensor-map · declarative linter · recipe &amp; VRAM/KV calculator (MIT)</small>
     </div>
   </div>
+  <div class="toolbar">
+    <label>Model/Arm: <select id="armSelect"></select></label>
+    <label>Compare: <select id="compareSelect"></select></label>
+    <label class="dropzone" id="dropzone" title="Zero-copy local header read via File.slice (0 bytes uploaded)">
+      + Drop Files (.gguf / .safetensors / .json)
+      <input type="file" id="fileInput" style="display:none" accept=".gguf,.safetensors,.json,.jinja" multiple>
+    </label>
+    <label class="dropzone" id="folderDropzone" title="Inspect a local HF or LoRA folder via File.slice (browser upload warning is harmless: 0 bytes leave your machine)">
+      + Open HF/LoRA Folder
+      <input type="file" id="folderInput" style="display:none" webkitdirectory multiple>
+    </label>
+  </div>
+</header>
+
+<div class="wrap" id="pageDropTarget">
+  <div class="local-banner" id="localPrivacyBanner">
+    <span><strong>100% Local Zero-Copy Browser Execution:</strong> Multi-GB <code>.gguf</code> and <code>.safetensors</code> files are sliced locally for header bytes only (<code>File.prototype.slice</code>). Zero weight bytes leave your device.</span>
+    <span id="loadStatusChip" class="pill info">Ready</span>
+  </div>
+  <div class="kpi-row" id="kpiRow"></div>
+  <div class="deeplinks" id="deepLinkBar"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="map">1. 2D Tensor-Map Heatmap</button>
+    <button class="tab" data-tab="lint">2. Preflight Linter &amp; Engine Guards</button>
+    <button class="tab" data-tab="recipe">3. --tensor-type-file / -ot Recipe &amp; VRAM</button>
+    <button class="tab" data-tab="diff">4. Arm / HF↔GGUF Diff &amp; Directory</button>
+    <button class="tab" data-tab="smoke">5. Edge-Smoke Canaries</button>
+  </div>
+
+  <!-- TAB 1: TENSOR MAP -->
+  <section class="tab-panel active" id="tab-map">
+    <div class="split">
+      <div class="card">
+        <div class="legend">
+          <strong>Quant Tier:</strong>
+          <span><i class="swatch" style="background:var(--tier-full)"></i>F32/BF16/F16</span>
+          <span><i class="swatch" style="background:var(--tier-high)"></i>Q8_0/FP8</span>
+          <span><i class="swatch" style="background:var(--tier-mid)"></i>Q6_K/Q5_K</span>
+          <span><i class="swatch" style="background:var(--tier-q4)"></i>Q4_K/IQ4/MXFP4</span>
+          <span><i class="swatch" style="background:var(--tier-low)"></i>&lt;4 bpw</span>
+          <span style="margin-left:auto"><input type="checkbox" id="chkShowDiffOverlay" checked> Highlight Compare Diff</span>
+          <span><input type="checkbox" id="chkShowRecipeOverlay" checked> Highlight Recipe Matches</span>
+        </div>
+        <div class="grid-scroll" id="tensorMapHost"></div>
+      </div>
+      <div class="card" id="inspectorDrawer">
+        <h3>Tensor Cell Inspector</h3>
+        <p style="color:var(--muted)">Click any cell in the 2D Layer × Module grid to inspect tensor shapes, exact GGML byte footprints, payload SHA diffs, and one-click protection/offload rules.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LINTER -->
+  <section class="tab-panel" id="tab-lint">
+    <div class="card" style="margin-bottom:12px">
+      <h3>Target Serving &amp; Merge Profile (Live Re-Evaluation — Full YAML Rule Engine)</h3>
+      <div class="controls-grid">
+        <label class="ctrl">Inference Engine
+          <select id="lintEngine">
+            <option value="llama.cpp">llama.cpp</option>
+            <option value="vllm">vLLM</option>
+            <option value="sglang">SGLang</option>
+            <option value="trt-llm">TRT-LLM</option>
+            <option value="basalt">Basalt</option>
+            <option value="strata">Strata</option>
+            <option value="tensorfold">TensorFold</option>
+            <option value="colibri">Colibri</option>
+            <option value="ds4">ds4</option>
+            <option value="exllamav3">ExLlamaV3</option>
+            <option value="all">All Engines</option>
+          </select>
+        </label>
+        <label class="ctrl">KV Cache Quant
+          <select id="lintKv">
+            <option value="q8_0">q8_0 (recommended)</option>
+            <option value="fp8_e4m3">fp8_e4m3 (SM89+)</option>
+            <option value="f16">f16</option>
+            <option value="q4_0">q4_0 (risky)</option>
+            <option value="nvfp4">nvfp4 (experimental)</option>
+          </select>
+        </label>
+        <label class="ctrl">Target GPU SM / Arch
+          <select id="lintSm">
+            <option value="120">SM120 (Blackwell)</option>
+            <option value="121">SM121 (GB10 UMA)</option>
+            <option value="89">SM89 (Ada)</option>
+            <option value="86">SM86 (Ampere)</option>
+            <option value="1151">gfx1151 (Strix Halo)</option>
+          </select>
+        </label>
+        <label class="ctrl">Backend
+          <select id="lintBackend">
+            <option value="cuda">CUDA</option>
+            <option value="vulkan">Vulkan</option>
+            <option value="hip">HIP / ROCm</option>
+            <option value="mlx">MLX</option>
+          </select>
+        </label>
+        <label class="ctrl">Flash Attention (-fa)
+          <select id="lintFa"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+        </label>
+        <label class="ctrl">--jinja Flag
+          <select id="lintJinja"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+        </label>
+        <label class="ctrl">LoRA Merge Base Dtype
+          <select id="lintMergeDt">
+            <option value="">None (serving only)</option>
+            <option value="bf16">BF16 (safe)</option>
+            <option value="fp16">FP16 (NaN caution)</option>
+            <option value="q4_0">4-bit direct (unsafe)</option>
+          </select>
+        </label>
+        <label class="ctrl">repeat_penalty
+          <input type="number" id="lintRepeat" step="0.05" value="1.0" min="0.8" max="2.0">
+        </label>
+      </div>
+      <div id="lintSummaryBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div>
+    </div>
+    <div id="lintFindingsHost"></div>
+  </section>
+
+  <!-- TAB 3: RECIPE & VRAM -->
+  <section class="tab-panel" id="tab-recipe">
+    <div class="split">
+      <div class="card">
+        <h2>--tensor-type-file &amp; -ot Recipe Builder</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+          <button class="small primary" data-preset="protect-gdn">Preset: Protect GDN (Q8_0)</button>
+          <button class="small" data-preset="protect-critical">Preset: Protect Critical</button>
+          <button class="small" data-preset="protect-moe-router">Preset: Protect MoE Router</button>
+          <button class="small" data-preset="offload-moe-cpu">Preset: Offload MoE (-ot CPU)</button>
+          <button class="small" id="btnAddRule">+ Add Rule</button>
+          <button class="small" id="btnClearRules">Clear</button>
+        </div>
+        <div id="recipeRulesHost"></div>
+        <h3 style="margin-top:14px">Generated Export Commands</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <small style="color:var(--muted)">tensor-types.txt (--tensor-type-file)</small>
+          <button class="small" id="btnDownloadRecipe">Download tensor-types.txt</button>
+        </div>
+        <pre class="codebox" id="outTensorTypeFile"></pre>
+        <small style="color:var(--muted)">llama-quantize CLI</small>
+        <pre class="codebox" id="outQuantCmd"></pre>
+        <small style="color:var(--muted)">llama.cpp PR #15550 --target-bpw CLI</small>
+        <pre class="codebox" id="outTargetBpwCmd"></pre>
+        <small style="color:var(--muted)">llama-server -ot Offload Flags</small>
+        <pre class="codebox" id="outOtFlags"></pre>
+      </div>
+      <div class="card">
+        <h2>VRAM / KV-Cache / UMA Budget</h2>
+        <div class="controls-grid">
+          <label class="ctrl">Hardware Preset
+            <select id="hwPreset">
+              <option value="96">Single 96 GiB GPU</option>
+              <option value="32" selected>Single 32 GiB GPU</option>
+              <option value="24">Single 24 GiB GPU</option>
+              <option value="16">Single 16 GiB GPU</option>
+              <option value="24,24">Dual 24+24 GiB</option>
+              <option value="96,32">Dual 96+32 GiB</option>
+              <option value="128-uma">128 GiB UMA</option>
+            </select>
+          </label>
+          <label class="ctrl">Context Length
+            <select id="vramCtx">
+              <option value="8192">8,192</option>
+              <option value="32768" selected>32,768</option>
+              <option value="65536">65,536</option>
+              <option value="131072">131,072</option>
+              <option value="262144">262,144</option>
+            </select>
+          </label>
+          <label class="ctrl">Parallel Slots (-np)
+            <input type="number" id="vramSlots" min="1" max="32" value="1">
+          </label>
+          <label class="ctrl">KV Cache Dtype
+            <select id="vramKv">
+              <option value="f16">F16 (2.0 B)</option>
+              <option value="q8_0" selected>Q8_0 (1.06 B)</option>
+              <option value="fp8_e4m3">FP8 (1.0 B)</option>
+              <option value="q4_0">Q4_0 (0.56 B)</option>
+            </select>
+          </label>
+        </div>
+        <div id="vramBudgetHost"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: DIFF & DIRECTORY -->
+  <section class="tab-panel" id="tab-diff">
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">Tensor-Level Diff Inspector</h2>
+        <div id="diffSummaryBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+      <div style="max-height:46vh;overflow:auto;margin-top:8px" id="diffTableHost"></div>
+    </div>
+    <div class="card">
+      <h2>Open-Source Local Inference &amp; Preflight Ecosystem Directory (20 Public Repos)</h2>
+      <div style="max-height:38vh;overflow:auto" id="directoryHost"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EDGE-SMOKE CANARIES -->
+  <section class="tab-panel" id="tab-smoke">
+    <div class="card" style="margin-bottom:14px">
+      <h2>Local API Edge-Smoke Canaries (Loopback-Only SSRF Guard)</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:0">
+        Verifies live OpenAI-compatible local inference endpoints against 5 silent failure traps:
+        Korean UTF-8 1-byte logprobs omission, logprobs numerical/ordering invariants, minja↔Jinja2 multi-turn templates,
+        structured <code>tool_choice</code> JSON integrity, and same-engine <code>JSD_LB</code> / <code>KL</code> parity.
+      </p>
+      <div class="controls-grid" style="margin-top:10px">
+        <div class="ctrl">
+          <label>Target Endpoint (loopback only)</label>
+          <input id="smokeUrl" type="text" value="http://127.0.0.1:8080" placeholder="http://127.0.0.1:8080">
+        </div>
+        <div class="ctrl">
+          <label>Compare Endpoint (optional, JSD_LB/KL)</label>
+          <input id="smokeCompareUrl" type="text" value="" placeholder="http://127.0.0.1:8081">
+        </div>
+        <div class="ctrl">
+          <label>Model ID (optional)</label>
+          <input id="smokeModel" type="text" value="" placeholder="e.g. qwen3.5-4b">
+        </div>
+        <div class="ctrl">
+          <label>Run Action</label>
+          <button id="btnRunSmoke" class="primary">Run Edge-Smoke Suite</button>
+        </div>
+      </div>
+      <div id="smokeModeNote" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+      <div class="smoke-cli-box" id="smokeStaticHelper">
+        <div class="smoke-cli-row">
+          <small style="color:var(--muted)"><strong>Static Web / Offline Mode:</strong> Run the zero-dependency CLI locally (bypasses browser CORS/PNA limits), then drop <code>smoke.json</code> or two <code>baseline.json</code> files here:</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="small" id="btnCopySmokeCli">Copy CLI Command</button>
+            <label class="dropzone" style="padding:3px 8px">
+              + Load smoke.json / baseline.json
+              <input type="file" id="smokeFileInput" style="display:none" accept=".json" multiple>
+            </label>
+          </div>
+        </div>
+        <pre class="codebox" id="smokeCliPreview" style="margin:4px 0 0">npx weightdock smoke --url http://127.0.0.1:8080 --json &gt; smoke.json</pre>
+        <div id="baselineQueueStatus" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">Canary Results &amp; Parity Table</h2>
+        <div id="smokeSummaryBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+      <div id="smokeResultsHost" style="margin-top:10px"></div>
+    </div>
+  </section>
+</div>
+
+<script id="preflight-data" type="application/json">{"version":"0.2.0","liveServerMode":false,"staticWebMode":true,"models":[],"initialSmokeReport":null}</script>
+<script src="./rules-bundle.js"></script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

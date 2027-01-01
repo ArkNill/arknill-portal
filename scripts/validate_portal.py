@@ -61,9 +61,16 @@ THIRD_PARTY_AND_PROBING_PATTERNS = [
     (re.compile(r"fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|esm\.sh"), "third_party_cdn"),
     (re.compile(r"googletagmanager\.com|google-analytics\.com|plausible\.io|clarity\.ms"), "analytics_tracker"),
     (re.compile(r"navigator\.(?:languages?|userAgent)\b"), "browser_probe"),
-    (re.compile(r"prefers-color-scheme|prefers-reduced-motion"), "media_pref_probe"),
+    (re.compile(r"prefers-color-scheme"), "color_scheme_probe"),
+    (re.compile(r"prefers-reduced-motion"), "reduced_motion_probe"),
     (re.compile(r"\bmatchMedia\s*\("), "matchmedia_probe"),
 ]
+
+# Narrow, non-probing Gate 4 carveouts:
+# 1) Pure CSS accessibility motion reduction rule (no JS/OS theme/fingerprint read).
+CSS_REDUCED_MOTION_A11Y_RE = re.compile(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)")
+# 2) React 19 react-dom internal <link media> stylesheet check inside isolated react-vendor chunk (<=1 static hit).
+ARK_REACT_VENDOR_RE = re.compile(r"^docs/ark/assets/react-vendor-[A-Za-z0-9_-]+\.js$")
 
 SVG_SCRIPT_RE = re.compile(r"<script\b|on[a-z]+\s*=", re.IGNORECASE)
 ATTR_REF_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
@@ -172,6 +179,23 @@ def check_gate2_assets_and_sitemap(errors: list[str]) -> None:
                 errors.append(f"Gate2: sitemap includes noindex stub: {url}")
 
 
+def check_gate4_file(rel: Path, text: str, errors: list[str]) -> None:
+    suffix = rel.suffix.lower()
+    rel_posix = rel.as_posix()
+    for rx, tag in THIRD_PARTY_AND_PROBING_PATTERNS:
+        target_text = text
+        if tag == "reduced_motion_probe" and suffix == ".css":
+            target_text = CSS_REDUCED_MOTION_A11Y_RE.sub("", target_text)
+        matches = list(rx.finditer(target_text))
+        if not matches:
+            continue
+        if tag == "matchmedia_probe" and ARK_REACT_VENDOR_RE.match(rel_posix) and len(matches) <= 1:
+            continue
+        errors.append(f"Gate4[{tag}]: prohibited pattern in {rel} (count={len(matches)})")
+    if suffix == ".svg" and SVG_SCRIPT_RE.search(text):
+        errors.append(f"Gate4[svg_script]: executable markup in {rel}")
+
+
 def check_gate3_and_gate4_hygiene(errors: list[str]) -> None:
     all_leak_patterns = LEAK_PATTERNS + load_optional_local_denylist()
     scan_roots = [DOCS_DIR, REPO_ROOT / "portal-src", REPO_ROOT / "scripts"]
@@ -192,11 +216,7 @@ def check_gate3_and_gate4_hygiene(errors: list[str]) -> None:
                 errors.append(f"Gate3[{tag}]: match in {rel}")
 
         if DOCS_DIR in path.parents and path.suffix.lower() in {".html", ".css", ".js", ".mjs", ".svg"}:
-            for rx, tag in THIRD_PARTY_AND_PROBING_PATTERNS:
-                if rx.search(text):
-                    errors.append(f"Gate4[{tag}]: prohibited pattern in {rel}")
-            if path.suffix.lower() == ".svg" and SVG_SCRIPT_RE.search(text):
-                errors.append(f"Gate4[svg_script]: executable markup in {rel}")
+            check_gate4_file(rel, text, errors)
 
 
 def check_gate5_stubs_csp_and_bases(errors: list[str]) -> None:
