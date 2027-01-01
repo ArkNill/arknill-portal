@@ -555,7 +555,15 @@ def verify_portal_base(html_path: Path, expected_prefix: str, label: str) -> Non
         )
 
 
-def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos_dir: Path) -> dict[str, Any]:
+def assemble(
+    mode: str,
+    portal_apps: set[str],
+    maintenance_apps: set[str],
+    repos_dir: Path,
+    *,
+    ark_dist_override: Path | None = None,
+    timeline_dist_override: Path | None = None,
+) -> dict[str, Any]:
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     validate_config(cfg)
     site = cfg["site"]
@@ -607,8 +615,12 @@ def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos
             raise RuntimeError("ark, atlas, and xray share a single Vite bundle and must be enabled together.")
         ark_repo = repos_dir / "open-weight-model-ark-202612"
         assert_safe_regular_path(repos_dir, ark_repo)
-        ark_dist = ark_repo / "dist"
-        assert_safe_regular_path(ark_repo, ark_dist)
+        if ark_dist_override is not None:
+            ark_dist = ark_dist_override
+            assert_safe_regular_path(ark_dist, ark_dist)
+        else:
+            ark_dist = ark_repo / "dist"
+            assert_safe_regular_path(ark_repo, ark_dist)
         if not (ark_dist / "index.html").exists():
             raise FileNotFoundError(f"Missing Ark dist build: {ark_dist}")
         for rel_html in ("index.html", "atlas/index.html", "xray/index.html"):
@@ -632,8 +644,12 @@ def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos
     if "timeline" in portal_apps:
         tl_repo = repos_dir / "llm-chronicle"
         assert_safe_regular_path(repos_dir, tl_repo)
-        tl_dist = tl_repo / "dist"
-        assert_safe_regular_path(tl_repo, tl_dist)
+        if timeline_dist_override is not None:
+            tl_dist = timeline_dist_override
+            assert_safe_regular_path(tl_dist, tl_dist)
+        else:
+            tl_dist = tl_repo / "dist"
+            assert_safe_regular_path(tl_repo, tl_dist)
         if not (tl_dist / "index.html").exists():
             raise FileNotFoundError(f"Missing Timeline dist build: {tl_dist}")
         assert_safe_regular_path(tl_dist, tl_dist / "index.html", require_file=True)
@@ -710,6 +726,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--portal-apps", default="", help="Comma-separated natively hosted apps")
     ap.add_argument("--maintenance-apps", default="", help="Comma-separated apps showing maintenance stubs")
     ap.add_argument("--repos-dir", type=Path, default=DEFAULT_REPOS_DIR)
+    ap.add_argument(
+        "--ark-dist",
+        type=Path,
+        default=None,
+        help="Optional isolated portal-mode dist/ path for open-weight-model-ark-202612 (keeps source repo RO)",
+    )
+    ap.add_argument(
+        "--timeline-dist",
+        type=Path,
+        default=None,
+        help="Optional isolated portal-mode dist/ path for llm-chronicle (keeps source repo RO)",
+    )
     return ap.parse_args(argv)
 
 
@@ -736,7 +764,14 @@ def main(argv: list[str]) -> int:
         print(f"ERROR: unknown app ids: {sorted(unknown)}", file=sys.stderr)
         return 2
 
-    manifest = assemble(args.mode, portal_apps, maintenance_apps, args.repos_dir.resolve())
+    manifest = assemble(
+        args.mode,
+        portal_apps,
+        maintenance_apps,
+        args.repos_dir.resolve(),
+        ark_dist_override=args.ark_dist,
+        timeline_dist_override=args.timeline_dist,
+    )
     print(
         f"ASSEMBLE OK: mode={manifest['mode']} portal_apps={manifest['portal_apps']} "
         f"maintenance_apps={manifest['maintenance_apps']} total_files={manifest['total_files']} "

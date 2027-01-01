@@ -119,18 +119,123 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                 if "weightdock" not in page.title().lower():
                     errors.append(f"Unexpected WeightDock title: {page.title()!r}")
 
+                # 5b. Native Ark suite checks (/ark/, /atlas/, /xray/) when hosted natively on portal
+                page.goto(f"{base}/?lang=en&theme=dark", wait_until="networkidle")
+                ark_hosted = page.locator('[data-app-card="ark"]').get_attribute("data-hosted")
+                atlas_hosted = page.locator('[data-app-card="atlas"]').get_attribute("data-hosted")
+                xray_hosted = page.locator('[data-app-card="xray"]').get_attribute("data-hosted")
+                native_checked: list[str] = [f"weightdock({wd_hosted})"]
+
+                if ark_hosted == "portal":
+                    # Hub -> /ark/ with ?lang=en&theme=dark
+                    page.click('[data-app-card="ark"]')
+                    page.wait_for_load_state("networkidle")
+                    page.wait_for_selector("#root > *", timeout=10000)
+                    if "/ark/" not in page.url:
+                        errors.append(f"Ark click did not navigate to /ark/: {page.url}")
+                    if page.evaluate("document.documentElement.lang") != "en":
+                        errors.append(f"Ark failed to inherit lang=en: {page.evaluate('document.documentElement.lang')}")
+                    if page.evaluate("document.documentElement.dataset.theme") != "dark":
+                        errors.append(f"Ark failed to inherit theme=dark: {page.evaluate('document.documentElement.dataset.theme')}")
+                    if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
+                        errors.append("Ark desktop has horizontal overflow")
+                    if screenshot_dir:
+                        page.screenshot(path=str(screenshot_dir / "06_ark_dark_en_1280.png"), full_page=False)
+                    native_checked.append("ark(portal)")
+
+                    # Verify portal bridge link back to / exists
+                    portal_link_count = page.locator('a[href^="/?lang="]').count()
+                    if portal_link_count < 1:
+                        errors.append("Ark top chrome missing portal root bridge link (/?lang=...)")
+
+                if atlas_hosted == "portal":
+                    page.goto(f"{base}/atlas/?lang=en&theme=dark", wait_until="networkidle")
+                    page.wait_for_selector("#root > *", timeout=10000)
+                    if page.evaluate("document.documentElement.lang") != "en":
+                        errors.append(f"Atlas lang mismatch: {page.evaluate('document.documentElement.lang')}")
+                    if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
+                        errors.append("Atlas desktop has horizontal overflow")
+                    if screenshot_dir:
+                        page.screenshot(path=str(screenshot_dir / "07_atlas_dark_en_1280.png"), full_page=False)
+                    native_checked.append("atlas(portal)")
+
+                if xray_hosted == "portal":
+                    page.goto(f"{base}/xray/?lang=ko&theme=light", wait_until="networkidle")
+                    page.wait_for_selector("#root > *", timeout=10000)
+                    if page.evaluate("document.documentElement.lang") != "ko":
+                        errors.append(f"X-Ray lang mismatch: {page.evaluate('document.documentElement.lang')}")
+                    if page.evaluate("document.documentElement.dataset.theme") != "light":
+                        errors.append(f"X-Ray theme mismatch: {page.evaluate('document.documentElement.dataset.theme')}")
+                    if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
+                        errors.append("X-Ray desktop has horizontal overflow")
+                    if screenshot_dir:
+                        page.screenshot(path=str(screenshot_dir / "08_xray_light_ko_1280.png"), full_page=False)
+                    native_checked.append("xray(portal)")
+
+                # 5c. Maintenance stub check for /timeline/ when in maintenance mode
+                page.goto(f"{base}/", wait_until="networkidle")
+                tl_hosted = page.locator('[data-app-card="timeline"]').get_attribute("data-hosted")
+                if tl_hosted == "maintenance":
+                    page.goto(f"{base}/timeline/", wait_until="networkidle")
+                    if page.locator('meta[name="portal-stub"][content="maintenance"]').count() != 1:
+                        errors.append("Timeline maintenance stub missing portal-stub meta")
+                    native_checked.append("timeline(maintenance)")
+
                 # 6. Mobile 390px layout check (dark EN)
                 mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
                 mpage = mctx.new_page()
+                mpage.on("pageerror", lambda err: console_errs.append(f"mobile pageerror: {err}"))
+                mpage.on(
+                    "console",
+                    lambda msg: console_errs.append(f"mobile console.{msg.type}: {msg.text}")
+                    if msg.type == "error"
+                    else None,
+                )
+                mpage.on(
+                    "response",
+                    lambda resp: bad_responses.append(f"mobile {resp.status} {resp.url}")
+                    if resp.url.startswith(base) and resp.status >= 400
+                    else None,
+                )
                 mpage.goto(f"{base}/?lang=en&theme=dark", wait_until="networkidle")
                 if mpage.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                     errors.append("Hub mobile 390px has horizontal overflow")
                 if screenshot_dir:
                     mpage.screenshot(path=str(screenshot_dir / "05_hub_dark_en_mobile_390.png"), full_page=True)
+                if ark_hosted == "portal":
+                    for sub_path in ("/ark/?lang=en&theme=dark", "/atlas/?lang=en&theme=dark", "/xray/?lang=en&theme=dark"):
+                        mpage.goto(f"{base}{sub_path}", wait_until="networkidle")
+                        mpage.wait_for_selector("#root > *", timeout=10000)
+                        if mpage.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
+                            errors.append(f"Mobile 390px horizontal overflow on {sub_path}")
                 mctx.close()
 
                 # 7. Static metadata endpoints HTTP 200 check
-                for ep in ("/llms.txt", "/robots.txt", "/sitemap.xml", "/CNAME", "/favicon.svg", "/favicon.ico", "/portal/og-portal.png", "/portal/boot.js", "/portal/stub.css", "/portal/stub-redirect.js"):
+                endpoints = [
+                    "/llms.txt",
+                    "/robots.txt",
+                    "/sitemap.xml",
+                    "/CNAME",
+                    "/favicon.svg",
+                    "/favicon.ico",
+                    "/portal/og-portal.png",
+                    "/portal/boot.js",
+                    "/portal/stub.css",
+                    "/portal/stub-redirect.js",
+                ]
+                if ark_hosted == "portal":
+                    endpoints.extend([
+                        "/ark/llms.txt",
+                        "/ark/boot.js",
+                        "/ark/LICENSE.txt",
+                        "/ark/og/og-ark.png",
+                        "/ark/og/og-atlas.png",
+                        "/ark/og/og-xray.png",
+                        "/ark/data/manifest.json",
+                        "/ark/data/arch-atlas.json",
+                        "/ark/data/xray-index.json",
+                    ])
+                for ep in endpoints:
                     resp = ctx.request.get(f"{base}{ep}")
                     if resp.status != 200:
                         errors.append(f"Metadata endpoint failed: {ep} -> {resp.status}")
@@ -153,7 +258,10 @@ def run_e2e(screenshot_dir: Path | None) -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"E2E PASS: strict-CSP hub(dark/light, EN/KO, reload, mobile 390px) + /weightdock/({wd_hosted}) + 10 endpoints (0 console/CSP errors, 0 HTTP 4xx/5xx)")
+    print(
+        f"E2E PASS: strict-CSP hub(dark/light, EN/KO, reload, mobile 390px) + {', '.join(native_checked)} "
+        f"+ {len(endpoints)} endpoints (0 console/CSP errors, 0 HTTP 4xx/5xx)"
+    )
     return 0
 
 
