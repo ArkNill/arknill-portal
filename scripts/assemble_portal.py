@@ -502,17 +502,21 @@ def render_sitemap_xml(cfg: dict[str, Any], portal_apps: set[str]) -> str:
     )
 
 
-def assert_safe_regular_path(src_root: Path, candidate: Path) -> None:
+def assert_safe_regular_path(src_root: Path, candidate: Path, *, require_file: bool = False) -> None:
+    if src_root.is_symlink():
+        raise RuntimeError(f"[SYMLINK BLOCKED] Source root is a symlink: {src_root}")
     if candidate.is_symlink():
         raise RuntimeError(f"[SYMLINK BLOCKED] Refusing to follow symlink: {candidate}")
     resolved_root = src_root.resolve()
     resolved = candidate.resolve()
     if not resolved.is_relative_to(resolved_root):
         raise RuntimeError(f"[PATH ESCAPE BLOCKED] {candidate} resolves outside {resolved_root}")
+    if require_file and not resolved.is_file():
+        raise RuntimeError(f"[NON-REGULAR FILE BLOCKED] Expected regular file: {candidate}")
 
 
 def copy_file_strict(src_root: Path, src_file: Path, dst_file: Path) -> None:
-    assert_safe_regular_path(src_root, src_file)
+    assert_safe_regular_path(src_root, src_file, require_file=True)
     dst_file.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src_file, dst_file, follow_symlinks=False)
 
@@ -534,6 +538,7 @@ def copy_tree_clean(src: Path, dst: Path, exclude_top: set[str] | None = None) -
                 target.mkdir(parents=True, exist_ok=True)
                 walk_copy(item, target, depth + 1)
             else:
+                assert_safe_regular_path(src, item, require_file=True)
                 shutil.copy2(item, target, follow_symlinks=False)
                 count += 1
 
@@ -601,9 +606,13 @@ def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos
         if ark_suite_requested != {"ark", "atlas", "xray"}:
             raise RuntimeError("ark, atlas, and xray share a single Vite bundle and must be enabled together.")
         ark_repo = repos_dir / "open-weight-model-ark-202612"
+        assert_safe_regular_path(repos_dir, ark_repo)
         ark_dist = ark_repo / "dist"
+        assert_safe_regular_path(ark_repo, ark_dist)
         if not (ark_dist / "index.html").exists():
             raise FileNotFoundError(f"Missing Ark dist build: {ark_dist}")
+        for rel_html in ("index.html", "atlas/index.html", "xray/index.html"):
+            assert_safe_regular_path(ark_dist, ark_dist / rel_html, require_file=True)
         verify_portal_base(ark_dist / "index.html", "/ark/assets/", "Ark index.html")
         verify_portal_base(ark_dist / "atlas" / "index.html", "/ark/assets/", "Atlas index.html")
         verify_portal_base(ark_dist / "xray" / "index.html", "/ark/assets/", "X-Ray index.html")
@@ -622,9 +631,12 @@ def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos
     # 3b. LLM Timeline
     if "timeline" in portal_apps:
         tl_repo = repos_dir / "llm-chronicle"
+        assert_safe_regular_path(repos_dir, tl_repo)
         tl_dist = tl_repo / "dist"
+        assert_safe_regular_path(tl_repo, tl_dist)
         if not (tl_dist / "index.html").exists():
             raise FileNotFoundError(f"Missing Timeline dist build: {tl_dist}")
+        assert_safe_regular_path(tl_dist, tl_dist / "index.html", require_file=True)
         verify_portal_base(tl_dist / "index.html", "/timeline/assets/", "Timeline index.html")
         tl_count = copy_tree_clean(tl_dist, STAGING_DIR / "timeline")
         manifest_apps["timeline"] = {"hosted": "portal", "source_git": git_head(tl_repo), "files": tl_count}
@@ -634,20 +646,38 @@ def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos
     # 3c. WeightDock
     if "weightdock" in portal_apps:
         wd_repo = repos_dir / "weightdock"
+        assert_safe_regular_path(repos_dir, wd_repo)
         wd_docs = wd_repo / "docs"
         if not (wd_docs / "index.html").exists():
             raise FileNotFoundError(f"Missing WeightDock docs build: {wd_docs}")
         wd_count = copy_tree_clean(wd_docs, STAGING_DIR / "weightdock", exclude_top={".nojekyll"})
+        wd_license = wd_repo / "LICENSE"
+        if wd_license.exists():
+            copy_file_strict(wd_repo, wd_license, STAGING_DIR / "weightdock" / "LICENSE.txt")
+            wd_count += 1
         manifest_apps["weightdock"] = {"hosted": "portal", "source_git": git_head(wd_repo), "files": wd_count}
     else:
         emit_stub("weightdock")
 
-    # 4. Atomic replace docs/
-    if DOCS_DIR.exists():
-        shutil.rmtree(DOCS_DIR)
-    shutil.move(str(STAGING_DIR), str(DOCS_DIR))
+    # 4. Safe backup-and-swap replace docs/
+    prev_docs = STAGING_DIR.parent / "docs-prev"
+    if prev_docs.exists():
+        shutil.rmtree(prev_docs)
+    moved_prev = False
+    try:
+        if DOCS_DIR.exists():
+            shutil.move(str(DOCS_DIR), str(prev_docs))
+            moved_prev = True
+        shutil.move(str(STAGING_DIR), str(DOCS_DIR))
+    except Exception:
+        if moved_prev and prev_docs.exists() and not DOCS_DIR.exists():
+            shutil.move(str(prev_docs), str(DOCS_DIR))
+        raise
+    else:
+        if moved_prev and prev_docs.exists():
+            shutil.rmtree(prev_docs)
 
-    # 5. Local audit manifest (gitignored)
+    # 5. Full local audit manifest (gitignored — 100% file SHA-256 & byte-size coverage)
     all_files = sorted(p for p in DOCS_DIR.rglob("*") if p.is_file())
     manifest = {
         "assembled_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -658,9 +688,11 @@ def assemble(mode: str, portal_apps: set[str], maintenance_apps: set[str], repos
         "llms_txt_bytes": (DOCS_DIR / "llms.txt").stat().st_size,
         "apps": manifest_apps,
         "checksums": {
-            str(p.relative_to(DOCS_DIR)): sha256_file(p)
+            str(p.relative_to(DOCS_DIR)): {
+                "bytes": p.stat().st_size,
+                "sha256": sha256_file(p),
+            }
             for p in all_files
-            if p.parent == DOCS_DIR or p.parts[-2] in ("portal", "emblems", "weightdock")
         },
     }
     MANIFEST_LOCAL_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

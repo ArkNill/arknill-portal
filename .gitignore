@@ -5,3 +5,7 @@ __pycache__/
 .tmp/
 portal-manifest.local.json
 local-denylist.txt
+.env
+.env.*
+*.key
+*.pem
