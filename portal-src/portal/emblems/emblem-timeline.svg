@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="tileBgTl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22173B"/>
+      <stop offset="100%" stop-color="#0D0A1B"/>
+    </linearGradient>
+    <linearGradient id="tileRimTl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DDD6FE" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#A78BFA" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#4C1D95" stop-opacity="0.20"/>
+    </linearGradient>
+    <radialGradient id="tileGlowTl" cx="50%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="strandMain" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C4B5FD"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="strandGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="55%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="strandCool" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <filter id="dropTl" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle App Icon Tile -->
+  <g filter="url(#dropTl)">
+    <rect x="76" y="76" width="448" height="448" rx="104" fill="url(#tileBgTl)" stroke="url(#tileRimTl)" stroke-width="3.5"/>
+    <rect x="78" y="78" width="444" height="444" rx="102" fill="url(#tileGlowTl)"/>
+  </g>
+
+  <!-- Subtle Horizontal Timeline Axis -->
+  <line x1="142" y1="300" x2="458" y2="300" stroke="#A78BFA" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+
+  <!-- 3-Strand Symmetrical Braid Fusion Stream (1943 -> 2026) -->
+  <path d="M 148 332 C 204 332, 224 226, 300 226 C 376 226, 396 332, 452 332"
+        fill="none" stroke="url(#strandCool)" stroke-width="18" stroke-linecap="round" opacity="0.88"/>
+  <path d="M 148 268 C 204 268, 224 374, 300 374 C 376 374, 396 268, 452 268"
+        fill="none" stroke="url(#strandMain)" stroke-width="18" stroke-linecap="round" opacity="0.96"/>
+  <path d="M 148 300 C 198 242, 246 358, 300 300 C 354 242, 402 358, 452 300"
+        fill="none" stroke="url(#strandGold)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Forward Milestone Nodes -->
+  <circle cx="174" cy="300" r="15" fill="#EDE9FE" stroke="#4C1D95" stroke-width="6"/>
+  <circle cx="300" cy="300" r="21" fill="#FFFBEB" stroke="#D97706" stroke-width="7"/>
+  <circle cx="426" cy="300" r="17" fill="#E0F2FE" stroke="#6D28D9" stroke-width="6"/>
+
+  <!-- Crisp Forward Era Ticks -->
+  <g stroke="#DDD6FE" stroke-width="6" stroke-linecap="round" opacity="0.48">
+    <line x1="174" y1="414" x2="174" y2="432"/>
+    <line x1="237" y1="418" x2="237" y2="432"/>
+    <line x1="300" y1="408" x2="300" y2="432"/>
+    <line x1="363" y1="418" x2="363" y2="432"/>
+    <line x1="426" y1="414" x2="426" y2="432"/>
+  </g>
+</svg>

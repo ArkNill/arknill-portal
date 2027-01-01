@@ -1,0 +1,129 @@
+{
+  "schema": "arknill-portal-config-v1",
+  "site": {
+    "name": "ArkNill",
+    "domain": "arknill.com",
+    "origin": "https://arknill.com",
+    "contact_email": "nillwithk343@gmail.com",
+    "blog_url": "https://arknill.github.io/",
+    "blog_ko_url": "https://arknill.github.io/ko/",
+    "github_url": "https://github.com/ArkNill",
+    "linkedin_url": null
+  },
+  "storage_keys": {
+    "lang": "open_weight_ark_lang_v1",
+    "theme": "open_weight_ark_theme_v1"
+  },
+  "apps": [
+    {
+      "id": "ark",
+      "path": "/ark/",
+      "grid_span": "third",
+      "source_type": "ark_suite_main",
+      "source_repo": "ArkNill/open-weight-model-ark-202612",
+      "fallback_live_url": "https://arknill.github.io/open-weight-model-ark-202612/",
+      "emblem": "portal/emblems/emblem-ark.svg",
+      "accent": "#38bdf8",
+      "title": {
+        "en": "Open-Weight Model Ark",
+        "ko": "오픈웨이트 모델 방주"
+      },
+      "tagline": {
+        "en": "Click-only local PC matcher, quantization matrix & Roofline simulator across 464 open-weight models and 22 inference engines.",
+        "ko": "464종 오픈웨이트 모델과 22개 추론 엔진을 로컬 PC 사양에 맞춰 매칭하는 양자화 매트릭스 · Roofline 워크벤치."
+      },
+      "metrics": {
+        "en": ["464 Models", "22 Engines", "58.46 TB"],
+        "ko": ["464종 모델", "22개 엔진", "58.46 TB"]
+      }
+    },
+    {
+      "id": "atlas",
+      "path": "/atlas/",
+      "grid_span": "third",
+      "source_type": "ark_suite_hoist",
+      "source_repo": "ArkNill/open-weight-model-ark-202612",
+      "fallback_live_url": "https://arknill.github.io/open-weight-model-ark-202612/atlas/",
+      "emblem": "portal/emblems/emblem-atlas.svg",
+      "accent": "#34d399",
+      "title": {
+        "en": "Architecture Atlas",
+        "ko": "아키텍처 · 논문 도감"
+      },
+      "tagline": {
+        "en": "Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers.",
+        "ko": "42개 모델 패밀리 순수 SVG 토폴로지 다이어그램, 24개 핵심 메커니즘(MLA·GDN·MoE·dLLM), 102편 1차 원천 논문 도감."
+      },
+      "metrics": {
+        "en": ["42 Families", "24 Mechanisms", "102 Papers"],
+        "ko": ["42 패밀리", "24 메커니즘", "102 논문"]
+      }
+    },
+    {
+      "id": "xray",
+      "path": "/xray/",
+      "grid_span": "third",
+      "source_type": "ark_suite_hoist",
+      "source_repo": "ArkNill/open-weight-model-ark-202612",
+      "fallback_live_url": "https://arknill.github.io/open-weight-model-ark-202612/xray/",
+      "emblem": "portal/emblems/emblem-xray.svg",
+      "accent": "#f59e0b",
+      "title": {
+        "en": "Layer X-Ray",
+        "ko": "레이어 실물 해부도"
+      },
+      "tagline": {
+        "en": "Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory & offload inspection.",
+        "ko": "103종 실물 safetensors 헤더(356만 텐서 키)를 레이어 단위로 해부해 dtype·메모리·오프로드 구조를 시각화."
+      },
+      "metrics": {
+        "en": ["103 Dissected", "3.56M Keys", "Safetensors"],
+        "ko": ["103종 해부", "356만 키", "Safetensors"]
+      }
+    },
+    {
+      "id": "timeline",
+      "path": "/timeline/",
+      "grid_span": "half",
+      "source_type": "vite_subpath",
+      "source_repo": "ArkNill/llm-chronicle",
+      "fallback_live_url": "https://arknill.github.io/llm-chronicle/",
+      "emblem": "portal/emblems/emblem-timeline.svg",
+      "accent": "#a78bfa",
+      "title": {
+        "en": "LLM Timeline & Wiki",
+        "ko": "LLM 연대기 · 위키"
+      },
+      "tagline": {
+        "en": "Interactive 1943–2026 LLM history stream, architecture lineage & primary-source wiki covering 662 verified events and 354 entities.",
+        "ko": "1943–2026년 662건 검증 사건과 354개 엔티티·793건 1차 출처를 잇는 인터랙티브 LLM 발전 연대기 및 위키."
+      },
+      "metrics": {
+        "en": ["1943–2026", "662 Events", "793 Sources"],
+        "ko": ["1943–2026", "662 사건", "793 출처"]
+      }
+    },
+    {
+      "id": "weightdock",
+      "path": "/weightdock/",
+      "grid_span": "half",
+      "source_type": "static_docs",
+      "source_repo": "ArkNill/weightdock",
+      "fallback_live_url": "https://arknill.github.io/weightdock/",
+      "emblem": "portal/emblems/emblem-weightdock.svg",
+      "accent": "#818cf8",
+      "title": {
+        "en": "WeightDock",
+        "ko": "WeightDock 프리플라이트"
+      },
+      "tagline": {
+        "en": "Zero-copy browser preflight IDE for local GGUF, Safetensors & LoRA files — instant header inspection, quant risk & engine rules.",
+        "ko": "로컬 GGUF·Safetensors·LoRA 가중치를 업로드 없이 브라우저에서 즉시 검사하는 제로카피 프리플라이트 IDE."
+      },
+      "metrics": {
+        "en": ["GGUF · Safetensors", "LoRA Check", "100% Local"],
+        "ko": ["GGUF · Safetensors", "LoRA 검사", "100% 로컬"]
+      }
+    }
+  ]
+}

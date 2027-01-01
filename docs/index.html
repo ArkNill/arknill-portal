@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <title>ArkNill — Open-Weight AI Engineering Hub</title>
+  <meta name="description" content="Local-first open-weight AI tools: Model Ark (464 models · 22 engines), Architecture Atlas (42 families), Layer X-Ray (103 safetensors), LLM Timeline (1943–2026), and WeightDock Preflight IDE." />
+  <link rel="canonical" href="https://arknill.com/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" href="./favicon.ico" sizes="32x32 64x64" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="LLMs Guide" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ArkNill" />
+  <meta property="og:title" content="ArkNill — Open-Weight AI Engineering Hub" />
+  <meta property="og:description" content="Local-first tools for hardware matching, architecture anatomy, safetensors dissection, LLM history, and GGUF/Safetensors/LoRA preflight." />
+  <meta property="og:url" content="https://arknill.com/" />
+  <meta property="og:image" content="https://arknill.com/portal/og-portal.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ArkNill — Open-Weight AI Engineering Hub" />
+  <meta name="twitter:description" content="Model Ark · Architecture Atlas · Layer X-Ray · LLM Timeline · WeightDock — Zero Tracking, 100% Click-Only." />
+  <meta name="twitter:image" content="https://arknill.com/portal/og-portal.png" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "ArkNill — Open-Weight AI Engineering Hub",
+  "url": "https://arknill.com/",
+  "description": "Local-first open-weight AI engineering tools: Model Ark, Architecture Atlas, Layer X-Ray, LLM Timeline \u0026 Wiki, and WeightDock Preflight IDE.",
+  "inLanguage": [
+    "en",
+    "ko"
+  ],
+  "license": "https://arknill.com/LICENSE.txt",
+  "creator": {
+    "@type": "Person",
+    "name": "ArkNill",
+    "url": "https://github.com/ArkNill"
+  },
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Open-Weight Model Ark",
+        "description": "Click-only local PC matcher, quantization matrix \u0026 Roofline simulator across 464 open-weight models and 22 inference engines.",
+        "url": "https://arknill.github.io/open-weight-model-ark-202612/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Architecture Atlas",
+        "description": "Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers.",
+        "url": "https://arknill.github.io/open-weight-model-ark-202612/atlas/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Layer X-Ray",
+        "description": "Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory \u0026 offload inspection.",
+        "url": "https://arknill.github.io/open-weight-model-ark-202612/xray/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "LLM Timeline \u0026 Wiki",
+        "description": "Interactive 1943–2026 LLM history stream, architecture lineage \u0026 primary-source wiki covering 662 verified events and 354 entities.",
+        "url": "https://arknill.com/timeline/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "name": "WeightDock",
+        "description": "Zero-copy browser preflight IDE for local GGUF, Safetensors \u0026 LoRA files — instant header inspection, quant risk \u0026 engine rules.",
+        "url": "https://arknill.com/weightdock/"
+      }
+    ]
+  }
+}
+  </script>
+  <script src="./portal/boot.js"></script>
+  <link rel="stylesheet" href="./portal/portal.css" />
+</head>
+<body>
+  <header class="portal-header">
+    <div class="header-inner">
+      <a class="brand-link" href="./">
+        <img class="brand-mark" src="./favicon.svg" alt="ArkNill" width="28" height="28" />
+        <span>ArkNill</span>
+        <span class="brand-domain">arknill.com</span>
+      </a>
+      <nav class="header-controls" aria-label="Primary links and display preferences">
+        
+        <a class="nav-btn" href="https://github.com/ArkNill" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a
+          class="nav-btn"
+          href="https://arknill.github.io/"
+          rel="noopener noreferrer"
+          data-blog-link="true"
+          data-href-en="https://arknill.github.io/"
+          data-href-ko="https://arknill.github.io/ko/"
+          aria-label="Blog"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <span data-en="Blog" data-ko="블로그">Blog</span>
+        </a>
+        <span class="header-divider" aria-hidden="true"></span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-set-lang="ko" aria-pressed="false">KO</button>
+        </div>
+        <button type="button" class="theme-btn" id="portal-theme-toggle" aria-label="Switch to light theme">
+          <svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg data-icon-moon class="is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+          <span data-theme-label>Light</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <section class="hero">
+      <div class="hero-eyebrow" data-en="ARKNILL.COM · OPEN-WEIGHT AI LAB" data-ko="ARKNILL.COM · 오픈웨이트 AI 랩">ARKNILL.COM · OPEN-WEIGHT AI LAB</div>
+      <h1 class="hero-title" data-en="Open-Weight AI Engineering Hub" data-ko="오픈웨이트 AI 엔지니어링 허브">Open-Weight AI Engineering Hub</h1>
+      <p
+        class="hero-subtitle"
+        data-en="Local-first tools for hardware matching, architecture anatomy, safetensors dissection, LLM history, and weight preflight — zero tracking, 100% click-only."
+        data-ko="로컬 PC 사양 매칭, 아키텍처 도감, 실물 safetensors 해부, LLM 연대기, 가중치 프리플라이트를 한곳에 모은 로컬 우선 오픈웨이트 허브 — 추적 0%, 100% 클릭식."
+      >Local-first tools for hardware matching, architecture anatomy, safetensors dissection, LLM history, and weight preflight — zero tracking, 100% click-only.</p>
+    </section>
+
+    <section class="app-grid" aria-label="Applications">
+        <a
+          class="app-card span-third accent-ark"
+          href="https://arknill.github.io/open-weight-model-ark-202612/"
+          data-app-card="ark"
+          data-base-href="https://arknill.github.io/open-weight-model-ark-202612/"
+          data-carry-params="true"
+          data-hosted="fallback"
+          data-title-en="Currently live on GitHub Pages while migrating to arknill.com/ark/"
+          data-title-ko="arknill.com/ark/ 이전 준비 중 · 현재 GitHub Pages 라이브로 이동"
+          title="Currently live on GitHub Pages while migrating to arknill.com/ark/" rel="noopener noreferrer"
+        >
+          <div class="card-top">
+            <img class="card-emblem" src="./portal/emblems/emblem-ark.svg" alt="Open-Weight Model Ark" width="68" height="68" />
+            <div class="card-badges">
+              <span class="path-pill">/ark/</span>
+              <span class="status-pill is-fallback">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-en="Live · GitHub Pages ↗" data-ko="라이브 · GitHub Pages ↗">Live · GitHub Pages ↗</span>
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title" data-en="Open-Weight Model Ark" data-ko="오픈웨이트 모델 방주">Open-Weight Model Ark</h2>
+            <p class="card-desc" data-en="Click-only local PC matcher, quantization matrix &amp; Roofline simulator across 464 open-weight models and 22 inference engines." data-ko="464종 오픈웨이트 모델과 22개 추론 엔진을 로컬 PC 사양에 맞춰 매칭하는 양자화 매트릭스 · Roofline 워크벤치.">Click-only local PC matcher, quantization matrix &amp; Roofline simulator across 464 open-weight models and 22 inference engines.</p>
+            <div class="card-metrics"><span class="metric-chip" data-en="464 Models" data-ko="464종 모델">464 Models</span><span class="metric-chip" data-en="22 Engines" data-ko="22개 엔진">22 Engines</span><span class="metric-chip" data-en="58.46 TB" data-ko="58.46 TB">58.46 TB</span></div>
+            <div class="card-foot">
+              <span class="card-repo">ArkNill/open-weight-model-ark-202612</span>
+              <span class="card-cta" data-en="Open Live ↗" data-ko="라이브 열기 ↗">Open Live ↗</span>
+            </div>
+          </div>
+        </a>
+        <a
+          class="app-card span-third accent-atlas"
+          href="https://arknill.github.io/open-weight-model-ark-202612/atlas/"
+          data-app-card="atlas"
+          data-base-href="https://arknill.github.io/open-weight-model-ark-202612/atlas/"
+          data-carry-params="true"
+          data-hosted="fallback"
+          data-title-en="Currently live on GitHub Pages while migrating to arknill.com/atlas/"
+          data-title-ko="arknill.com/atlas/ 이전 준비 중 · 현재 GitHub Pages 라이브로 이동"
+          title="Currently live on GitHub Pages while migrating to arknill.com/atlas/" rel="noopener noreferrer"
+        >
+          <div class="card-top">
+            <img class="card-emblem" src="./portal/emblems/emblem-atlas.svg" alt="Architecture Atlas" width="68" height="68" />
+            <div class="card-badges">
+              <span class="path-pill">/atlas/</span>
+              <span class="status-pill is-fallback">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-en="Live · GitHub Pages ↗" data-ko="라이브 · GitHub Pages ↗">Live · GitHub Pages ↗</span>
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title" data-en="Architecture Atlas" data-ko="아키텍처 · 논문 도감">Architecture Atlas</h2>
+            <p class="card-desc" data-en="Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers." data-ko="42개 모델 패밀리 순수 SVG 토폴로지 다이어그램, 24개 핵심 메커니즘(MLA·GDN·MoE·dLLM), 102편 1차 원천 논문 도감.">Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers.</p>
+            <div class="card-metrics"><span class="metric-chip" data-en="42 Families" data-ko="42 패밀리">42 Families</span><span class="metric-chip" data-en="24 Mechanisms" data-ko="24 메커니즘">24 Mechanisms</span><span class="metric-chip" data-en="102 Papers" data-ko="102 논문">102 Papers</span></div>
+            <div class="card-foot">
+              <span class="card-repo">ArkNill/open-weight-model-ark-202612</span>
+              <span class="card-cta" data-en="Open Live ↗" data-ko="라이브 열기 ↗">Open Live ↗</span>
+            </div>
+          </div>
+        </a>
+        <a
+          class="app-card span-third accent-xray"
+          href="https://arknill.github.io/open-weight-model-ark-202612/xray/"
+          data-app-card="xray"
+          data-base-href="https://arknill.github.io/open-weight-model-ark-202612/xray/"
+          data-carry-params="true"
+          data-hosted="fallback"
+          data-title-en="Currently live on GitHub Pages while migrating to arknill.com/xray/"
+          data-title-ko="arknill.com/xray/ 이전 준비 중 · 현재 GitHub Pages 라이브로 이동"
+          title="Currently live on GitHub Pages while migrating to arknill.com/xray/" rel="noopener noreferrer"
+        >
+          <div class="card-top">
+            <img class="card-emblem" src="./portal/emblems/emblem-xray.svg" alt="Layer X-Ray" width="68" height="68" />
+            <div class="card-badges">
+              <span class="path-pill">/xray/</span>
+              <span class="status-pill is-fallback">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-en="Live · GitHub Pages ↗" data-ko="라이브 · GitHub Pages ↗">Live · GitHub Pages ↗</span>
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title" data-en="Layer X-Ray" data-ko="레이어 실물 해부도">Layer X-Ray</h2>
+            <p class="card-desc" data-en="Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory &amp; offload inspection." data-ko="103종 실물 safetensors 헤더(356만 텐서 키)를 레이어 단위로 해부해 dtype·메모리·오프로드 구조를 시각화.">Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory &amp; offload inspection.</p>
+            <div class="card-metrics"><span class="metric-chip" data-en="103 Dissected" data-ko="103종 해부">103 Dissected</span><span class="metric-chip" data-en="3.56M Keys" data-ko="356만 키">3.56M Keys</span><span class="metric-chip" data-en="Safetensors" data-ko="Safetensors">Safetensors</span></div>
+            <div class="card-foot">
+              <span class="card-repo">ArkNill/open-weight-model-ark-202612</span>
+              <span class="card-cta" data-en="Open Live ↗" data-ko="라이브 열기 ↗">Open Live ↗</span>
+            </div>
+          </div>
+        </a>
+        <a
+          class="app-card span-half accent-timeline"
+          href="./timeline/"
+          data-app-card="timeline"
+          data-base-href="./timeline/"
+          data-carry-params="false"
+          data-hosted="maintenance"
+          data-title-en="LLM Timeline &amp; Wiki is undergoing security hardening before public re-launch"
+          data-title-ko="LLM 연대기 · 위키 보안·품질 정비 후 재오픈 예정"
+          title="LLM Timeline &amp; Wiki is undergoing security hardening before public re-launch"
+        >
+          <div class="card-top">
+            <img class="card-emblem" src="./portal/emblems/emblem-timeline.svg" alt="LLM Timeline &amp; Wiki" width="68" height="68" />
+            <div class="card-badges">
+              <span class="path-pill">/timeline/</span>
+              <span class="status-pill is-maintenance">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-en="Hardening · Soon" data-ko="보안 정비 중">Hardening · Soon</span>
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title" data-en="LLM Timeline &amp; Wiki" data-ko="LLM 연대기 · 위키">LLM Timeline &amp; Wiki</h2>
+            <p class="card-desc" data-en="Interactive 1943–2026 LLM history stream, architecture lineage &amp; primary-source wiki covering 662 verified events and 354 entities." data-ko="1943–2026년 662건 검증 사건과 354개 엔티티·793건 1차 출처를 잇는 인터랙티브 LLM 발전 연대기 및 위키.">Interactive 1943–2026 LLM history stream, architecture lineage &amp; primary-source wiki covering 662 verified events and 354 entities.</p>
+            <div class="card-metrics"><span class="metric-chip" data-en="1943–2026" data-ko="1943–2026">1943–2026</span><span class="metric-chip" data-en="662 Events" data-ko="662 사건">662 Events</span><span class="metric-chip" data-en="793 Sources" data-ko="793 출처">793 Sources</span></div>
+            <div class="card-foot">
+              <span class="card-repo">ArkNill/llm-chronicle</span>
+              <span class="card-cta" data-en="Status →" data-ko="상태 안내 →">Status →</span>
+            </div>
+          </div>
+        </a>
+        <a
+          class="app-card span-half accent-weightdock"
+          href="./weightdock/"
+          data-app-card="weightdock"
+          data-base-href="./weightdock/"
+          data-carry-params="false"
+          data-hosted="maintenance"
+          data-title-en="WeightDock is undergoing security hardening before public re-launch"
+          data-title-ko="WeightDock 프리플라이트 보안·품질 정비 후 재오픈 예정"
+          title="WeightDock is undergoing security hardening before public re-launch"
+        >
+          <div class="card-top">
+            <img class="card-emblem" src="./portal/emblems/emblem-weightdock.svg" alt="WeightDock" width="68" height="68" />
+            <div class="card-badges">
+              <span class="path-pill">/weightdock/</span>
+              <span class="status-pill is-maintenance">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span data-en="Hardening · Soon" data-ko="보안 정비 중">Hardening · Soon</span>
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title" data-en="WeightDock" data-ko="WeightDock 프리플라이트">WeightDock</h2>
+            <p class="card-desc" data-en="Zero-copy browser preflight IDE for local GGUF, Safetensors &amp; LoRA files — instant header inspection, quant risk &amp; engine rules." data-ko="로컬 GGUF·Safetensors·LoRA 가중치를 업로드 없이 브라우저에서 즉시 검사하는 제로카피 프리플라이트 IDE.">Zero-copy browser preflight IDE for local GGUF, Safetensors &amp; LoRA files — instant header inspection, quant risk &amp; engine rules.</p>
+            <div class="card-metrics"><span class="metric-chip" data-en="GGUF · Safetensors" data-ko="GGUF · Safetensors">GGUF · Safetensors</span><span class="metric-chip" data-en="LoRA Check" data-ko="LoRA 검사">LoRA Check</span><span class="metric-chip" data-en="100% Local" data-ko="100% 로컬">100% Local</span></div>
+            <div class="card-foot">
+              <span class="card-repo">ArkNill/weightdock</span>
+              <span class="card-cta" data-en="Status →" data-ko="상태 안내 →">Status →</span>
+            </div>
+          </div>
+        </a>
+    </section>
+
+    <noscript>
+      <p class="noscript-note">
+        JavaScript is optional here — all application links and <a href="./llms.txt">llms.txt</a> work directly without JS.
+      </p>
+    </noscript>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="footer-inner">
+      <div class="footer-principles" data-en="Zero Tracking · Zero 3P CDN · 100% Click-Only" data-ko="추적 0% · 외부 CDN 0% · 100% 클릭식">Zero Tracking · Zero 3P CDN · 100% Click-Only</div>
+      <div class="footer-links">
+        <a
+          href="https://arknill.github.io/"
+          rel="noopener noreferrer"
+          data-blog-link="true"
+          data-href-en="https://arknill.github.io/"
+          data-href-ko="https://arknill.github.io/ko/"
+          data-en="Blog &amp; Portfolio"
+          data-ko="블로그 · 포트폴리오"
+        >Blog &amp; Portfolio</a>
+        <a href="https://github.com/ArkNill" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./LICENSE.txt">MITNC-1.0</a>
+        <a href="mailto:nillwithk343@gmail.com">nillwithk343@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./portal/portal.js" defer></script>
+</body>
+</html>
