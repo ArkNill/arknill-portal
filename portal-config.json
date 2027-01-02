@@ -29,12 +29,12 @@
         "ko": "오픈웨이트 모델 방주"
       },
       "tagline": {
-        "en": "Click-only local PC matcher, quantization matrix & Roofline simulator across 464 open-weight models and 22 inference engines.",
-        "ko": "464종 오픈웨이트 모델과 22개 추론 엔진을 로컬 PC 사양에 맞춰 매칭하는 양자화 매트릭스 · Roofline 워크벤치."
+        "en": "Click-only local PC matcher, quantization matrix & Roofline simulator across 526 open-weight models and 22 inference engines.",
+        "ko": "526종 오픈웨이트 모델과 22개 추론 엔진을 로컬 PC 사양에 맞춰 매칭하는 양자화 매트릭스 · Roofline 워크벤치."
       },
       "metrics": {
-        "en": ["464 Models", "22 Engines", "58.46 TB"],
-        "ko": ["464종 모델", "22개 엔진", "58.46 TB"]
+        "en": ["526 Models", "22 Engines", "70.64 TB"],
+        "ko": ["526종 모델", "22개 엔진", "70.64 TB"]
       }
     },
     {
@@ -51,12 +51,12 @@
         "ko": "아키텍처 · 논문 도감"
       },
       "tagline": {
-        "en": "Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers.",
-        "ko": "42개 모델 패밀리 순수 SVG 토폴로지 다이어그램, 24개 핵심 메커니즘(MLA·GDN·MoE·dLLM), 102편 1차 원천 논문 도감."
+        "en": "Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), 47 lineages, and 113 primary papers.",
+        "ko": "42개 모델 패밀리 순수 SVG 토폴로지 다이어그램, 24개 핵심 메커니즘(MLA·GDN·MoE·dLLM), 47개 계보, 113편 1차 원천 논문 도감."
       },
       "metrics": {
-        "en": ["42 Families", "24 Mechanisms", "102 Papers"],
-        "ko": ["42 패밀리", "24 메커니즘", "102 논문"]
+        "en": ["42 Families", "24 Mechanisms", "113 Papers"],
+        "ko": ["42 패밀리", "24 메커니즘", "113 논문"]
       }
     },
     {
@@ -73,12 +73,12 @@
         "ko": "레이어 실물 해부도"
       },
       "tagline": {
-        "en": "Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory & offload inspection.",
-        "ko": "103종 실물 safetensors 헤더(356만 텐서 키)를 레이어 단위로 해부해 dtype·메모리·오프로드 구조를 시각화."
+        "en": "Real safetensors header dissection across 129 models (3.84M tensor keys) with per-layer dtype, memory & offload inspection.",
+        "ko": "129종 실물 safetensors 헤더(384만 텐서 키)를 레이어 단위로 해부해 dtype·메모리·오프로드 구조를 시각화."
       },
       "metrics": {
-        "en": ["103 Dissected", "3.56M Keys", "Safetensors"],
-        "ko": ["103종 해부", "356만 키", "Safetensors"]
+        "en": ["129 Dissected", "3.84M Keys", "Safetensors"],
+        "ko": ["129종 해부", "384만 키", "Safetensors"]
       }
     },
     {

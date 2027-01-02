@@ -230,7 +230,7 @@ def build_og_html() -> str:
         <p class="sub">Local-first web tools for hardware matching, architecture anatomy, safetensors dissection, LLM history &amp; weight preflight.</p>
         <div class="stats">
           <div class="stat"><span class="stat-val">5 Apps</span><span class="stat-lbl">Single Origin</span></div>
-          <div class="stat"><span class="stat-val">464 Models</span><span class="stat-lbl">103 Dissected</span></div>
+          <div class="stat"><span class="stat-val">526 Models</span><span class="stat-lbl">129 Dissected</span></div>
           <div class="stat"><span class="stat-val">662 Events</span><span class="stat-lbl">1943–2026</span></div>
         </div>
       </div>

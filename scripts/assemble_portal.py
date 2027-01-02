@@ -248,7 +248,7 @@ def render_hub_index(cfg: dict[str, Any], portal_apps: set[str], maintenance_app
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="{STRICT_CSP}" />
   <title>ArkNill — Open-Weight AI Engineering Hub</title>
-  <meta name="description" content="Local-first open-weight AI tools: Model Ark (464 models · 22 engines), Architecture Atlas (42 families), Layer X-Ray (103 safetensors), LLM Timeline (1943–2026), and WeightDock Preflight IDE." />
+  <meta name="description" content="Local-first open-weight AI tools: Model Ark (526 models · 22 engines), Architecture Atlas (42 families · 113 papers), Layer X-Ray (129 safetensors), LLM Timeline (1943–2026), and WeightDock Preflight IDE." />
   <link rel="canonical" href="{html.escape(site['origin'], quote=True)}/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="icon" href="./favicon.ico" sizes="32x32 64x64" />
@@ -464,6 +464,11 @@ def render_llms_txt(cfg: dict[str, Any], portal_apps: set[str], maintenance_apps
             f"- [Model Ark llms.txt]({ark_llms})",
         ]
     )
+    if "ark" in portal_apps:
+        lines.append(
+            f"- [Model Ark LLM Delta]({site['origin']}/ark/data/llms-delta.json) & "
+            f"[Slug Lookup]({site['origin']}/ark/data/llms-lookup.json)"
+        )
     if "timeline" in portal_apps:
         lines.append(f"- [LLM Timeline llms.txt]({site['origin']}/timeline/llms.txt)")
     elif "timeline" not in maintenance_apps:

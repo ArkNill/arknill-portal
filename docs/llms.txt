@@ -3,9 +3,9 @@
 > Unified static portal at https://arknill.com/ hosting local-first open-weight AI engineering tools. Zero tracking, zero 3P CDNs, 100% click-only.
 
 ## Applications
-- [Open-Weight Model Ark](https://arknill.com/ark/): Click-only local PC matcher, quantization matrix & Roofline simulator across 464 open-weight models and 22 inference engines.
-- [Architecture Atlas](https://arknill.com/atlas/): Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), and 102 primary papers.
-- [Layer X-Ray](https://arknill.com/xray/): Real safetensors header dissection across 103 models (3.56M tensor keys) with per-layer dtype, memory & offload inspection.
+- [Open-Weight Model Ark](https://arknill.com/ark/): Click-only local PC matcher, quantization matrix & Roofline simulator across 526 open-weight models and 22 inference engines.
+- [Architecture Atlas](https://arknill.com/atlas/): Pure-SVG topology diagrams for 42 model families, 24 shared mechanisms (MLA, GDN, MoE, dLLM), 47 lineages, and 113 primary papers.
+- [Layer X-Ray](https://arknill.com/xray/): Real safetensors header dissection across 129 models (3.84M tensor keys) with per-layer dtype, memory & offload inspection.
 - [LLM Timeline & Wiki](https://arknill.com/timeline/): Interactive 1943–2026 LLM history stream, architecture lineage & primary-source wiki covering 662 verified events and 354 entities. (temporarily in maintenance for security hardening)
 - [WeightDock](https://arknill.com/weightdock/): Zero-copy browser preflight IDE for local GGUF, Safetensors & LoRA files — instant header inspection, quant risk & engine rules.
 
@@ -13,6 +13,7 @@
 - [Blog & Portfolio](https://arknill.github.io/): Long-form engineering write-ups & lab measurements.
 - [Blog llms.txt](https://arknill.github.io/llms.txt)
 - [Model Ark llms.txt](https://arknill.com/ark/llms.txt)
+- [Model Ark LLM Delta](https://arknill.com/ark/data/llms-delta.json) & [Slug Lookup](https://arknill.com/ark/data/llms-lookup.json)
 
 ## Metadata
 - GitHub: https://github.com/ArkNill

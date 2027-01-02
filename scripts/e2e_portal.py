@@ -16,6 +16,64 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs"
 
+# Runtime privacy & Strict-CSP invariant probe injected before page scripts:
+# enforces zero browser UA/language reads and zero securitypolicyviolation events.
+RUNTIME_AUDIT_INIT_JS = """
+(() => {
+  const rec = { uaCalls: 0, langCalls: 0, spv: [] };
+  Object.defineProperty(window, "__portalAudit", { value: rec, enumerable: false });
+  const navProto = Object.getPrototypeOf(navigator);
+  const wrapNav = (prop, counterKey) => {
+    const desc =
+      Object.getOwnPropertyDescriptor(navProto, prop) ||
+      Object.getOwnPropertyDescriptor(navigator, prop);
+    if (!desc || !desc.get) return;
+    Object.defineProperty(navigator, prop, {
+      configurable: true,
+      get() {
+        rec[counterKey] += 1;
+        return desc.get.call(navigator);
+      },
+    });
+  };
+  wrapNav("userAgent", "uaCalls");
+  wrapNav("language", "langCalls");
+  wrapNav("languages", "langCalls");
+  window.addEventListener(
+    "securitypolicyviolation",
+    (ev) => {
+      rec.spv.push({
+        directive: ev.effectiveDirective || ev.violatedDirective || "",
+        blockedURI: ev.blockedURI || "",
+        sourceFile: ev.sourceFile || "",
+        lineNumber: ev.lineNumber || 0,
+      });
+    },
+    true,
+  );
+})();
+"""
+
+
+def assert_runtime_audit(page, label: str, errors: list[str], totals: dict[str, int]) -> None:
+    audit = page.evaluate("window.__portalAudit || null")
+    if not isinstance(audit, dict):
+        errors.append(f"{label}: runtime privacy/CSP probe missing")
+        return
+    ua = int(audit.get("uaCalls", 0))
+    lang = int(audit.get("langCalls", 0))
+    spv = audit.get("spv") or []
+    totals["ua_calls"] += ua
+    totals["lang_calls"] += lang
+    totals["spv_events"] += len(spv)
+    totals["routes_audited"] += 1
+    if ua != 0:
+        errors.append(f"{label}: navigator.userAgent read {ua} time(s) (must be 0)")
+    if lang != 0:
+        errors.append(f"{label}: navigator.language(s) read {lang} time(s) (must be 0)")
+    if spv:
+        errors.append(f"{label}: {len(spv)} securitypolicyviolation event(s): {spv[:3]}")
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
@@ -39,12 +97,14 @@ def run_e2e(screenshot_dir: Path | None) -> int:
     httpd, port = start_server(DOCS_DIR)
     base = f"http://127.0.0.1:{port}"
     errors: list[str] = []
+    audit_totals = {"ua_calls": 0, "lang_calls": 0, "spv_events": 0, "routes_audited": 0}
 
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
             try:
                 ctx = browser.new_context(viewport={"width": 1280, "height": 860}, device_scale_factor=2)
+                ctx.add_init_script(RUNTIME_AUDIT_INIT_JS)
                 page = ctx.new_page()
                 console_errs: list[str] = []
                 bad_responses: list[str] = []
@@ -106,9 +166,11 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                     page.screenshot(path=str(screenshot_dir / "03_hub_light_ko_1280.png"), full_page=True)
 
                 # 4. Reload persistence check (no query string -> reads localStorage)
+                assert_runtime_audit(page, "hub(interactive)", errors, audit_totals)
                 page.goto(f"{base}/", wait_until="networkidle")
                 if page.evaluate("document.documentElement.lang") != "ko" or page.evaluate("document.documentElement.dataset.theme") != "light":
                     errors.append("Reload persistence from localStorage failed")
+                assert_runtime_audit(page, "hub(reload)", errors, audit_totals)
 
                 # 5. Click WeightDock card (native or maintenance notice) -> verify clean 200 render
                 wd_hosted = page.locator('[data-app-card="weightdock"]').get_attribute("data-hosted")
@@ -118,6 +180,7 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                     errors.append(f"WeightDock click did not navigate to /weightdock/: {page.url}")
                 if "weightdock" not in page.title().lower():
                     errors.append(f"Unexpected WeightDock title: {page.title()!r}")
+                assert_runtime_audit(page, "weightdock", errors, audit_totals)
 
                 # 5b. Native Ark suite checks (/ark/, /atlas/, /xray/) when hosted natively on portal
                 page.goto(f"{base}/?lang=en&theme=dark", wait_until="networkidle")
@@ -139,6 +202,7 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                         errors.append(f"Ark failed to inherit theme=dark: {page.evaluate('document.documentElement.dataset.theme')}")
                     if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                         errors.append("Ark desktop has horizontal overflow")
+                    assert_runtime_audit(page, "ark", errors, audit_totals)
                     if screenshot_dir:
                         page.screenshot(path=str(screenshot_dir / "06_ark_dark_en_1280.png"), full_page=False)
                     native_checked.append("ark(portal)")
@@ -155,8 +219,19 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                         errors.append(f"Atlas lang mismatch: {page.evaluate('document.documentElement.lang')}")
                     if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                         errors.append("Atlas desktop has horizontal overflow")
+                    assert_runtime_audit(page, "atlas", errors, audit_totals)
                     if screenshot_dir:
                         page.screenshot(path=str(screenshot_dir / "07_atlas_dark_en_1280.png"), full_page=False)
+
+                    # Deep-link structure graph route under strict CSP (exercises zod schema validation)
+                    page.goto(f"{base}/atlas/?lang=en&theme=dark#/graph/deepseek-v4-pro", wait_until="networkidle")
+                    page.wait_for_selector("#root > *", timeout=10000)
+                    page.wait_for_timeout(300)
+                    if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
+                        errors.append("Atlas structure graph has horizontal overflow")
+                    assert_runtime_audit(page, "atlas(#/graph/deepseek-v4-pro)", errors, audit_totals)
+                    if screenshot_dir:
+                        page.screenshot(path=str(screenshot_dir / "09_atlas_graph_dark_en_1280.png"), full_page=False)
                     native_checked.append("atlas(portal)")
 
                 if xray_hosted == "portal":
@@ -168,6 +243,7 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                         errors.append(f"X-Ray theme mismatch: {page.evaluate('document.documentElement.dataset.theme')}")
                     if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                         errors.append("X-Ray desktop has horizontal overflow")
+                    assert_runtime_audit(page, "xray", errors, audit_totals)
                     if screenshot_dir:
                         page.screenshot(path=str(screenshot_dir / "08_xray_light_ko_1280.png"), full_page=False)
                     native_checked.append("xray(portal)")
@@ -179,10 +255,12 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                     page.goto(f"{base}/timeline/", wait_until="networkidle")
                     if page.locator('meta[name="portal-stub"][content="maintenance"]').count() != 1:
                         errors.append("Timeline maintenance stub missing portal-stub meta")
+                    assert_runtime_audit(page, "timeline(maintenance)", errors, audit_totals)
                     native_checked.append("timeline(maintenance)")
 
                 # 6. Mobile 390px layout check (dark EN)
                 mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+                mctx.add_init_script(RUNTIME_AUDIT_INIT_JS)
                 mpage = mctx.new_page()
                 mpage.on("pageerror", lambda err: console_errs.append(f"mobile pageerror: {err}"))
                 mpage.on(
@@ -200,6 +278,7 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                 mpage.goto(f"{base}/?lang=en&theme=dark", wait_until="networkidle")
                 if mpage.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                     errors.append("Hub mobile 390px has horizontal overflow")
+                assert_runtime_audit(mpage, "mobile:hub", errors, audit_totals)
                 if screenshot_dir:
                     mpage.screenshot(path=str(screenshot_dir / "05_hub_dark_en_mobile_390.png"), full_page=True)
                 if ark_hosted == "portal":
@@ -208,6 +287,7 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                         mpage.wait_for_selector("#root > *", timeout=10000)
                         if mpage.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                             errors.append(f"Mobile 390px horizontal overflow on {sub_path}")
+                        assert_runtime_audit(mpage, f"mobile:{sub_path}", errors, audit_totals)
                 mctx.close()
 
                 # 7. Static metadata endpoints HTTP 200 check
@@ -234,11 +314,24 @@ def run_e2e(screenshot_dir: Path | None) -> int:
                         "/ark/data/manifest.json",
                         "/ark/data/arch-atlas.json",
                         "/ark/data/xray-index.json",
+                        "/ark/data/llms-delta.json",
+                        "/ark/data/llms-lookup.json",
+                        "/ark/data/llms-catalog.jsonl",
+                        "/ark/data/xray-summary.jsonl",
+                        "/ark/data/structure-neighbors.v1.json",
+                        "/ark/schemas/llms-db.schema.json",
+                        "/ark/schemas/structure-neighbors.schema.json",
                     ])
                 for ep in endpoints:
                     resp = ctx.request.get(f"{base}{ep}")
                     if resp.status != 200:
                         errors.append(f"Metadata endpoint failed: {ep} -> {resp.status}")
+                if ark_hosted == "portal":
+                    ark_llms_txt = ctx.request.get(f"{base}/ark/llms.txt").text()
+                    if "https://arknill.com/ark/" not in ark_llms_txt:
+                        errors.append("Ark llms.txt missing canonical https://arknill.com/ark/ URLs")
+                    if "arknill.github.io/open-weight-model-ark-202612" in ark_llms_txt:
+                        errors.append("Ark llms.txt still contains legacy GitHub Pages project URL")
 
                 if console_errs:
                     errors.extend(console_errs)
@@ -260,7 +353,9 @@ def run_e2e(screenshot_dir: Path | None) -> int:
 
     print(
         f"E2E PASS: strict-CSP hub(dark/light, EN/KO, reload, mobile 390px) + {', '.join(native_checked)} "
-        f"+ {len(endpoints)} endpoints (0 console/CSP errors, 0 HTTP 4xx/5xx)"
+        f"+ {len(endpoints)} endpoints + runtime-audit({audit_totals['routes_audited']} routes: "
+        f"UA_CALLS={audit_totals['ua_calls']}, LANG_CALLS={audit_totals['lang_calls']}, SPV={audit_totals['spv_events']}) "
+        f"(0 console/CSP errors, 0 HTTP 4xx/5xx)"
     )
     return 0
 
